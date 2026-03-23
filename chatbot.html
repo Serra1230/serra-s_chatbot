@@ -1,0 +1,444 @@
+<!DOCTYPE html> 
+<html>
+  <head>
+    <title>Serra's Chatbot</title>
+    <style>
+      body {
+        font-family: Arial;
+        margin-top: 0px;
+        margin-bottom: 0px;
+      }
+      /* CSS selector = which elements to change (button)*/
+      /* CSS styles = how to change the appearance (background-color - CSS property, green - CSS value)*/
+      /* . only style the elements with this class */
+      /* space inside of an element = padding */
+      /* px stands for pixels */
+      /* space outside of an element is margin */
+      /* in CSS we cannot style a fragment element, we can style div element  */
+      .send-button {
+        background-color: rgb(25, 135, 84);
+        color: white;
+        padding: 12px 20px;
+        margin-left: 10px;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        cursor: pointer;
+
+      }
+      /* flexbox = create a flexible layout */
+      /* to use flexbox: 1 create a container around the element 
+      2 add display: flex property to container*/
+      /* layout = how elements are possitioned */
+      .chat-input {
+        padding: 12px 15px;
+        border-radius: 10px;
+        border-width: 1px;
+        font-size: 15px;
+
+        flex-grow: 1;
+
+      }
+      /* flex-grow = makes an element grow and take up the remaining space */
+      .chat-input-container {
+        display: flex;
+        margin-bottom: 60px;
+
+      }
+
+
+      /* margin-left and margin-right will give the space needed to protect given width */
+      /* vh = viewport height (the height of the browser) */
+      /* by default flex positions elements horizontally  */
+      /* flex direction: column positions vertically */
+      .app-container {
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* justify-content = align items horizontally, end means right */
+      .chat-message-user {
+        display: flex;
+        justify-content: end;
+        align-items: start;
+
+      }
+
+      .chat-message-robot {
+        display: flex;
+        align-items: start; 
+      }
+
+      .chat-message-text {
+        background-color: rgb(238, 238, 238);
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-right: 10px;
+        margin-left: 10px;
+        margin-bottom: 20px;
+        max-width: 300px;
+      } 
+
+      .chat-message-profile {
+        width: 45px;
+      }
+
+      .chat-messages-container {
+        flex-grow: 1;
+        margin-top: 20px;
+        overflow: scroll;
+        scrollbar-width: none;
+
+      }
+    </style>
+  </head>
+  <body>
+    <div class="js-container"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev@8.6.4/chatbot.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">  
+
+
+// FIRST COMPONENT is the chat message input box
+    //in react the component name must start with a capital
+    //this is also known as PascalCase
+    //in JSX we need to open and close the tag, while in HTML we can have self-closing tags like <input>
+    //we can use self-closing tags in JSX as well, but we need to add a slash at the end like <input />
+    // with this use <></> called as fragment
+    // we can simplify the code without using the div element
+    // we have given an attribute to the input element called placeholder, 
+    // we have given an attribute to the input element called placeholder, 
+    // this is a special attribute that allows us to show some text inside the input field when it is empty
+    // size attribute is used to specify the width in terms of character length
+    // state = save data that changes over time
+
+    // lifting the state up = share state between multiple components
+
+    function ChatInput({ chatMessages, setChatMessages }) {
+      const [inputText, setInputText] = React.useState('');
+
+      function saveInputText(event) {
+        setInputText(event.target.value);
+      }
+
+      function sendMessage() {
+        const newChatMessages = [
+          ...chatMessages, 
+          {
+          message: inputText,
+          sender: 'user',
+          id: crypto.randomUUID()
+        }
+      ];
+
+      setChatMessages(newChatMessages);
+
+        const response = Chatbot.getResponse(inputText);
+        
+        setChatMessages([
+          ...newChatMessages,
+          {
+            message: response,
+            sender: 'robot',
+            id: crypto.randomUUID()
+          }
+    ]);
+
+
+        //controlled input
+        // this will clear the input field after sending the message  
+        setInputText('');
+
+
+      }
+        return (
+          <div className="chat-input-container">
+            <input 
+              placeholder="Send a message to Chatbot" 
+              size ="30" 
+              onChange={saveInputText}
+              value={inputText}
+              className="chat-input"
+            />
+            <button 
+            onClick={sendMessage}
+            // in React we use className instead of class
+            // to add a CSS class to an element
+            //Because React is Javascript code
+            // JS has a feature called class so the word is reserved
+            className ="send-button"
+            >Send</button>
+          </div>
+        );
+      }  
+
+// SECOND COMPONENT is the chat message list
+  // <div> is known as a block element
+  // block elements take up an entire line by itself
+  // in react we still use <div> for layout purposes
+  // the parameter that these functions take is called as props
+  // prop is an object and it contains all the attributes that we have passed to the component
+  // prop is the short version of properties
+  // props makes our components resuable
+
+    function ChatMessage(props) {
+  // above as a parameter we can also give the deconstructed form { message, sender }
+  // this way creates two variables named as message and sender
+  // directly without doing the folllowing steps 
+  // we can also write this as const message = props.message;
+  // const { message } = props; this is called as destructuring assignment
+      const sender = props.sender;
+      const { message } = props;
+
+      /*if(sender === "robot") {
+          return (
+        <div>
+          <img src="robot.png" width="50" />
+          {message}
+        </div>
+      );
+      } 
+*/
+
+// guard operators are used to conditionally render something in react
+// it works like an if statemnet if the condition holds executes the following
+
+      return (
+        // ternary operator = condition ? value if true : value if false
+        <div className={
+          sender === 'user' 
+          ? 'chat-message-user' 
+          :'chat-message-robot'
+      }>
+          {sender === 'robot' && (
+            <img src="robot.png" 
+            className="chat-message-profile"/>
+          )}
+          <div className="chat-message-text">
+            {message}
+          </div>
+          {sender === 'user' && (
+            <img src="user.png" 
+            className="chat-message-profile"/>
+      )}
+        </div>
+      );
+}
+// we need to turn this component into a state to be able to make the website interactive
+// this will update the HTML
+
+function ChatMessages({ chatMessages }) {
+  // useEffect is a hook that allows us to run some code when the component is rendered or updated
+  // [chatMessages] is the dependency array
+  // it means that the code inside useEffect will run whenever the chatMessages state changes
+  // useRef = automatically save an HTML element from the component
+  const chatMessagesRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const containerElem= chatMessagesRef.current;
+    if(containerElem) {
+      containerElem.scrollTop = containerElem.scrollHeight;
+    }
+  }, [chatMessages]);
+
+  /*const chatMessages = [{
+    message: 'hello chatbot',
+    sender: 'user',
+    id: 'id1'
+  }, {
+    message: 'Hello! How can i help you?',
+    sender: 'robot',
+    id: 'id2'
+  }, {
+    message: 'can you get me todays date?',
+    sender: 'user',
+    id: 'id3'
+  }, {
+    message: 'Today is March 19',
+    sender: 'robot',
+    id: 'id4'
+  }];
+  */
+
+// crypto.randomUUID() is a function that generates a random unique identifier
+// state = data that is connected to the HTML
+// when we update this data, it will update the HTML
+// this will not update the HTML
+
+/*  function sendMessage() {
+    chatMessages.push({
+      message: 'test',
+      sender: 'user',
+      id: crypto.randomUUID()
+    });
+
+    console.log(chatMessages);
+  }
+*/
+
+// spread operator(...) takes the values in an array 
+// and copies them into a new array
+
+
+
+
+// {} saves any type of value in a prop (including a function)
+// onClick is an event camelCase
+// sendMessage is an event handler
+// event handler run a function when we interact with the website
+
+  return(
+    <div className="chat-messages-container"
+    ref={chatMessagesRef}>
+
+      {chatMessages.map((chatMessage) => { 
+        return(
+          <ChatMessage 
+            message={chatMessage.message}
+            sender={chatMessage.sender}
+            key={chatMessage.id}
+          />
+        );
+      })}
+    </div>
+);
+}
+// THIRD COMPONENT is the main app component that renders the chat input and chat messages
+
+function App() {
+  /*const chatMessages = [{
+    message: 'hello chatbot',
+    sender: 'user',
+    id: 'id1'
+  }, {
+    message: 'Hello! How can i help you?',
+    sender: 'robot',
+    id: 'id2'
+  }, {
+    message: 'can you get me todays date?',
+    sender: 'user',
+    id: 'id3'
+  }, {
+    message: 'Today is March 19',
+    sender: 'robot',
+    id: 'id4'
+  }];
+
+  /*const chatMessageComponents = chatMessages.map((chatMessage) => {
+    return(
+      <ChatMessage 
+        message={chatMessage.message}
+        sender={chatMessage.sender}
+      />
+    );
+  });
+  */
+
+// instead of {chatMessageComponents} we can add the code
+// thats how we creat the HTML
+  const [chatMessages, setChatMessages] = React.useState([{
+      message: 'hello chatbot',
+      sender: 'user',
+      id: 'id1'
+    }, {
+      message: 'Hello! How can i help you?',
+      sender: 'robot',
+      id: 'id2'
+    }, {
+      message: 'can you get me todays date?',
+      sender: 'user',
+      id: 'id3'
+    }, {
+      message: 'Today is March 19',
+      sender: 'robot',
+      id: 'id4'
+    }]);
+  //first element of the array is the current value of chatMessages(the current data)
+    //const [chatMessages, setChatMessages] = array; // short cut for the below, called as array destructuring
+    //const chatMessages = array[0];
+    //const setChatMessages = array[1]; // this is called as updater function
+
+
+
+
+
+  return (
+    <div className="app-container">
+      <ChatMessages 
+        chatMessages={chatMessages}
+      />
+      <ChatInput 
+        chatMessages={chatMessages}
+        setChatMessages={setChatMessages}
+      />
+    </div>
+  );
+}
+
+  /*return (
+    <>
+          <ChatInput />
+          <ChatMessage 
+            message= "hello chatbot" 
+            sender="user" 
+          />
+          <ChatMessage 
+            message= "Hello! How can i help you?" 
+            sender="robot" 
+          />
+          <ChatMessage 
+            message= "can you get me todays date?" 
+            sender="user" 
+          />
+          <ChatMessage 
+            message= "Today is March 19" 
+            sender="robot" 
+          />
+        </>
+  );
+}
+*/     
+
+
+
+//we can use the component like this <ChatInput></ChatInput> or like this <ChatInput /> both are correct
+// we can also use {ChatInput()} to render the component, but this way we cannot pass any props to it, while using <ChatInput /> we can pass props like <ChatInput prop1="value1" prop2="value2" />
+//we are creating our HTML element using React
+//instead of the normal HTML elements we can create our own and use it in our website
+
+      /*const app = (
+        <>
+          <ChatInput />
+          <ChatMessage 
+            message= "hello chatbot" 
+            sender="user" 
+          />
+          <ChatMessage 
+            message= "Hello! How can i help you?" 
+            sender="robot" 
+          />
+          <ChatMessage 
+            message= "can you get me todays date?" 
+            sender="user" 
+          />
+          <ChatMessage 
+            message= "Today is March 19" 
+            sender="robot" 
+          />
+        </>
+      );
+*/
+      const container = document.querySelector('.js-container'); 
+      ReactDOM.createRoot(container).render(<App />);
+    </script> 
+  </body> 
+</html>
